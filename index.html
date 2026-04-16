@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CDO 94 — Gestion des Contrats</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#FAFBFC;color:#1F2937;-webkit-font-smoothing:antialiased}
+.container{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+.header{text-align:center;margin-bottom:40px}
+.badge{display:inline-flex;align-items:center;gap:10px;background:#7C3AED0D;padding:8px 20px;border-radius:40px;margin-bottom:16px;font-size:13px;font-weight:600;color:#7C3AED;letter-spacing:.5px}
+h1{font-size:30px;font-weight:800;color:#0F172A;line-height:1.2;letter-spacing:-.5px;margin-bottom:8px}
+.subtitle{font-size:15px;color:#64748B;max-width:600px;margin:0 auto;line-height:1.5}
+.search-wrap{max-width:480px;margin:0 auto 32px;position:relative}
+.search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:16px;color:#9CA3AF;pointer-events:none}
+.search{width:100%;padding:14px 16px 14px 44px;border-radius:14px;border:2px solid #E5E7EB;font-size:15px;color:#1F2937;outline:none;font-family:inherit;background:#fff;transition:border-color .15s}
+.search:focus{border-color:#7C3AED}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;padding:22px 20px;background:#fff;border:2px solid #F1F1F1;border-radius:16px;cursor:pointer;text-align:left;font-family:inherit;transition:all .2s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-2px)}
+.card-bar{position:absolute;top:0;left:0;right:0;height:3px;opacity:.7}
+.card-icon{font-size:28px;margin-bottom:10px}
+.card-title{font-size:16px;font-weight:700;color:#1F2937;line-height:1.3;margin-bottom:4px}
+.card-sub{font-size:13px;color:#6B7280;line-height:1.4;flex:1}
+.card-link{display:inline-flex;align-items:center;gap:4px;margin-top:14px;font-size:13px;font-weight:600}
+.empty{text-align:center;padding:48px;color:#9CA3AF}
+.footer{text-align:center;margin-top:48px;padding:20px 0;border-top:1px solid #F1F1F1;font-size:12px;color:#9CA3AF;line-height:1.6}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;font-size:14px;color:#6B7280;padding:6px 0;margin-bottom:24px;font-family:inherit}
+.back-btn:hover{color:#1F2937}
+.hero{border-radius:16px;padding:32px 28px;color:#fff;margin-bottom:28px}
+.hero-icon{font-size:36px;margin-bottom:8px}
+.hero h1{font-size:26px;font-weight:700;color:#fff;letter-spacing:0}
+.hero p{font-size:15px;opacity:.85;margin-top:8px}
+.section-title{font-size:17px;font-weight:700;color:#1F2937;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.step-num{width:26px;height:26px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px}
+.step-row{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #F3F4F6}
+.step-row:last-child{border-bottom:none}
+.step-text{font-size:14px;color:#374151;line-height:1.5}
+.info-box{background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:16px 18px;margin-bottom:24px;font-size:13px;color:#92400E;line-height:1.6}
+.info-box b{font-weight:700}
+.profile-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.profile-btn{padding:10px 16px;border-radius:10px;border:2px solid #E5E7EB;background:#fff;color:#6B7280;cursor:pointer;font-size:13px;font-weight:400;font-family:inherit;transition:all .15s}
+.profile-btn.active{font-weight:600}
+.doc-list{display:flex;flex-direction:column;gap:8px;margin-bottom:32px}
+.doc-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff;border-radius:10px;border:1.5px solid #E5E7EB;transition:all .2s}
+.doc-row.uploaded{background:#F0FDF4;border-color:#86EFAC}
+.doc-badge{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.doc-info{flex:1;min-width:0}
+.doc-label{font-size:14px;color:#1F2937;line-height:1.4}
+.doc-file{font-size:12px;color:#6B7280;margin-top:2px}
+.doc-req{font-size:11px;margin-top:2px}
+.upload-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#F3F4F6;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:#374151;transition:background .15s;border:none;font-family:inherit}
+.upload-btn:hover{background:#E5E7EB}
+.remove-btn{padding:7px 14px;background:#FEE2E2;border:none;border-radius:8px;cursor:pointer;font-size:13px;color:#991B1B;font-weight:500;font-family:inherit}
+.submit-area{padding:24px;background:#F9FAFB;border-radius:14px;border:1px solid #E5E7EB;text-align:center}
+.submit-btn{padding:14px 48px;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:transform .1s,box-shadow .2s}
+.submit-btn:active{transform:scale(.97)}
+.submit-note{font-size:12px;color:#9CA3AF;margin-top:12px}
+.formats-note{font-size:13px;color:#9CA3AF;margin:0 0 16px;line-height:1.5}
+.icon-circle{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+<script>
+const P = [
+  {
+    id:"collab-lib",icon:"🤝",title:"Collaboration Libérale",subtitle:"Contrat entre titulaire/société et collaborateur libéral",color:"#2563EB",
+    info:"Le contrat doit être communiqué au CDO avant le début de la collaboration (art. R. 4127-279 CSP). La rétrocession d'honoraires est soumise à TVA au-delà de 36 800 €.",
+    steps:["Rédiger le contrat de collaboration libérale (contrat type CNO, circulaire n°1722)","Préciser dans le préambule le motif de recours à la collaboration","Indiquer les jours de présence et plages horaires de patientèle personnelle (art. 1er)","Fixer la fréquence de l'inventaire de la patientèle","Transmettre le contrat signé au CDO avant le début de l'exercice"],
+    profiles:[
+      {name:"Avec un praticien individuel",docs:[
+        {label:"Contrat de collaboration libérale signé (4 exemplaires)",r:1},
+        {label:"Pièce d'identité du collaborateur",r:1},
+        {label:"Attestation d'inscription au tableau du collaborateur",r:1},
+        {label:"Attestation de RCP du collaborateur",r:1},
+        {label:"Justificatif d'inscription URSSAF/CPAM du collaborateur",r:1},
+        {label:"Attestation de RCP du titulaire",r:0}
+      ]},
+      {name:"Avec une SEL ou SCP",docs:[
+        {label:"Contrat de collaboration libérale conclu avec la société (4 ex.)",r:1},
+        {label:"Pièce d'identité du collaborateur",r:1},
+        {label:"Attestation d'inscription au tableau du collaborateur",r:1},
+        {label:"Attestation de RCP du collaborateur",r:1},
+        {label:"Justificatif d'inscription URSSAF/CPAM du collaborateur",r:1},
+        {label:"Extrait Kbis de la société",r:1},
+        {label:"Attestation de RCP de la société",r:0}
+      ]}
+    ]
+  },
+  {
+    id:"collab-sal",icon:"💼",title:"Collaboration Salariée",subtitle:"CDI ou CDD entre praticien employeur et salarié",color:"#DC2626",
+    info:"Le contrat est obligatoirement communiqué au CDO (art. L. 4113-9 CSP). Le salarié est soumis au code de déontologie. Statut de cadre, visite médicale d'embauche obligatoire.",
+    steps:["Rédiger le contrat de travail (CDI ou CDD) — motif obligatoire pour un CDD","Vérifier la conformité avec le code de déontologie et le droit du travail","Transmettre le contrat signé au CDO en 4 exemplaires","Vérifier l'inscription au tableau ou l'autorisation d'exercice du salarié"],
+    profiles:[
+      {name:"CDI",docs:[
+        {label:"Contrat de travail CDI signé (4 exemplaires)",r:1},
+        {label:"Pièce d'identité du salarié",r:1},
+        {label:"Attestation d'inscription au tableau du salarié",r:1},
+        {label:"Attestation de RCP du salarié (conseillé)",r:0},
+        {label:"Attestation de visite médicale d'embauche",r:1},
+        {label:"Attestation de RCP de l'employeur",r:0}
+      ]},
+      {name:"CDD",docs:[
+        {label:"Contrat de travail CDD signé (4 exemplaires) — motif obligatoire",r:1},
+        {label:"Pièce d'identité du salarié",r:1},
+        {label:"Attestation d'inscription au tableau du salarié",r:1},
+        {label:"Attestation de RCP du salarié (conseillé)",r:0},
+        {label:"Attestation de visite médicale d'embauche",r:1},
+        {label:"Nom du praticien remplacé (si CDD de remplacement)",r:0}
+      ]}
+    ]
+  },
+  {
+    id:"remplacement",icon:"🔁",title:"Remplacement",subtitle:"Remplacement d'un praticien absent (libéral ou salarié)",color:"#059669",
+    info:"Le contrat doit être envoyé au CDO avant le début du remplacement. Le praticien remplacé ne doit pas exercer pendant la durée du remplacement. Un seul remplaçant à la fois.",
+    steps:["Vérifier que le remplaçant est inscrit au tableau ou étudiant autorisé","Rédiger le contrat de remplacement (libéral ou salarié)","Préciser le nom du praticien remplacé dans le contrat","Transmettre le contrat au CDO avant le début du remplacement","Le praticien remplacé cesse toute activité pendant la durée du remplacement"],
+    profiles:[
+      {name:"Remplacement libéral",docs:[
+        {label:"Contrat de remplacement libéral signé (4 exemplaires)",r:1},
+        {label:"Pièce d'identité du remplaçant",r:1},
+        {label:"Attestation d'inscription au tableau du remplaçant",r:1},
+        {label:"Attestation de RCP du remplaçant",r:1},
+        {label:"Justificatif d'inscription URSSAF/CPAM du remplaçant",r:1},
+        {label:"Attestation du motif d'absence du remplacé",r:0}
+      ]},
+      {name:"Remplacement salarié",docs:[
+        {label:"Contrat de remplacement salarié CDD signé (4 exemplaires)",r:1},
+        {label:"Pièce d'identité du remplaçant",r:1},
+        {label:"Attestation d'inscription au tableau du remplaçant",r:1},
+        {label:"Attestation de RCP du remplaçant (conseillé)",r:0},
+        {label:"Attestation de visite médicale d'embauche",r:1}
+      ]},
+      {name:"Remplacement au sein d'une SEL/SCP",docs:[
+        {label:"Contrat de remplacement signé par l'associé ET contresigné par la société (4 ex.)",r:1},
+        {label:"Pièce d'identité du remplaçant",r:1},
+        {label:"Attestation d'inscription au tableau du remplaçant",r:1},
+        {label:"Attestation de RCP du remplaçant",r:1},
+        {label:"Autorisation des autres associés",r:1},
+        {label:"Extrait Kbis de la société",r:0}
+      ]}
+    ]
+  },
+  {
+    id:"etudiant-adj",icon:"🎒",title:"Étudiant Adjoint",subtitle:"Contrat salarié d'un étudiant ayant validé la 5ème année",color:"#B45309",
+    info:"L'étudiant adjoint est obligatoirement salarié (CDD ou CDI). Il doit avoir validé sa 5ème année en France et obtenu l'autorisation du CDO. Le dossier doit être transmis AVANT tout début d'exercice.",
+    steps:["Vérifier que l'étudiant a validé sa 5ème année et obtenu le CSCT","Obtenir l'autorisation d'exercice du CDO","Rédiger le contrat d'étudiant adjoint (CDD ou CDI)","Transmettre le dossier complet au CDO avant tout début d'exercice"],
+    profiles:[
+      {name:"Étudiant adjoint",docs:[
+        {label:"Demande d'autorisation d'exercice complétée et signée",r:1},
+        {label:"Contrat d'étudiant adjoint signé (4 exemplaires)",r:1},
+        {label:"Pièce d'identité de l'étudiant",r:1},
+        {label:"Attestation de réussite de 5ème ou 6ème année",r:1},
+        {label:"Certificat de scolarité de l'année en cours",r:1},
+        {label:"Déclaration sur l'honneur (absence d'instance en cours)",r:1},
+        {label:"Attestation de RCP de l'étudiant (conseillé)",r:0},
+        {label:"Autorisation du chef de service clinique (6ème année)",r:0},
+        {label:"Avis favorable du Doyen (6ème année)",r:0}
+      ]}
+    ]
+  },
+  {
+    id:"etudiant-rempl",icon:"📚",title:"Étudiant Remplaçant",subtitle:"Remplacement par un étudiant autorisé",color:"#EA580C",
+    info:"L'étudiant remplaçant peut exercer en libéral ou en salarié (libéral fortement déconseillé). Le contrat doit être envoyé au CDO avant le début du remplacement. L'autorisation d'exercice du CDO est requise.",
+    steps:["Vérifier que l'étudiant a validé sa 5ème année en France","Obtenir l'autorisation d'exercice du CDO","Rédiger le contrat de remplacement","Transmettre le dossier complet au CDO avant tout début d'exercice","Le praticien remplacé cesse toute activité pendant le remplacement"],
+    profiles:[
+      {name:"Étudiant remplaçant",docs:[
+        {label:"Demande d'autorisation d'exercice complétée et signée",r:1},
+        {label:"Contrat de remplacement signé (4 exemplaires)",r:1},
+        {label:"Pièce d'identité de l'étudiant",r:1},
+        {label:"Attestation de réussite de 5ème ou 6ème année ou DES",r:1},
+        {label:"Certificat de scolarité de l'année en cours",r:1},
+        {label:"Déclaration sur l'honneur (absence d'instance en cours)",r:1},
+        {label:"Attestation de RCP de l'étudiant",r:0},
+        {label:"Autorisation du chef de service (6ème année)",r:0},
+        {label:"Avis favorable du Doyen (6ème année)",r:0},
+        {label:"Attestation réussite fin 1ère/2ème année internat (si spécialiste)",r:0}
+      ]}
+    ]
+  },
+  {
+    id:"stage-actif",icon:"🩺",title:"Stage Actif",subtitle:"Convention de stage de formation initiale (250h min.)",color:"#0891B2",
+    info:"Le maître de stage doit avoir 3 ans de pratique. Le stage est en présence obligatoire du maître de stage. Un seul étudiant à la fois. Ne pas cumuler avec un contrat d'adjoint/remplacement chez le même praticien.",
+    steps:["Le maître de stage fait la demande auprès de l'université après avis du CDO","L'université valide le maître de stage (justificatif de formation continue + visite du cabinet)","Rédiger la convention de stage","Transmettre la convention au CDO","Le stage est validé par le directeur de l'UFR à l'issue des 250h"],
+    profiles:[
+      {name:"Convention de stage actif",docs:[
+        {label:"Convention de stage signée (université + maître de stage + étudiant)",r:1},
+        {label:"Pièce d'identité de l'étudiant",r:1},
+        {label:"Attestation de validation du maître de stage par l'université",r:1},
+        {label:"Justificatif de 3 ans de pratique du maître de stage",r:0},
+        {label:"Certificat de scolarité de l'étudiant",r:1}
+      ]}
+    ]
+  },
+  {
+    id:"scm",icon:"🏢",title:"SCM — Société Civile de Moyens",subtitle:"Mise en commun des moyens d'exercice",color:"#4338CA",
+    info:"La SCM n'exerce pas la profession, elle met en commun les moyens. Chaque associé est propriétaire de sa patientèle. Le collaborateur contracte avec un associé, pas avec la SCM.",
+    steps:["Rédiger les statuts de la SCM","Rédiger le règlement intérieur (clé de répartition des charges)","Immatriculer la SCM au RCS","Transmettre le dossier complet au CDO dans le mois suivant la signature"],
+    profiles:[
+      {name:"Constitution d'une SCM",docs:[
+        {label:"Statuts définitifs signés",r:1},
+        {label:"Règlement intérieur (ou liste des dépenses communes + clé de répartition)",r:1},
+        {label:"Bail professionnel ou acte de propriété",r:1},
+        {label:"Extrait Kbis",r:1},
+        {label:"Pièces d'identité de tous les associés",r:1}
+      ]},
+      {name:"Modification (entrée/sortie associé, modification statuts)",docs:[
+        {label:"PV d'assemblée générale",r:1},
+        {label:"Statuts modifiés",r:1},
+        {label:"Acte de cession de parts sociales (si applicable)",r:0},
+        {label:"Extrait Kbis mis à jour",r:1},
+        {label:"Acte de cession de patientèle/matériel (si applicable)",r:0}
+      ]}
+    ]
+  },
+  {
+    id:"epfc",icon:"📝",title:"EPFC — Exercice à Frais Communs",subtitle:"Contrat de mise en commun sans personnalité morale",color:"#6D28D9",
+    info:"L'EPFC n'a pas la personnalité morale. Seul type de contrat permettant un stage probatoire (max 6 mois, renouvelable une fois avec autorisation du CNO). Pas d'immatriculation au RCS.",
+    steps:["Rédiger le contrat d'exercice professionnel à frais communs","Définir la liste des dépenses communes et la clé de répartition","Chaque contractant doit fournir un justificatif de jouissance du local","Transmettre le contrat signé au CDO"],
+    profiles:[
+      {name:"Contrat EPFC",docs:[
+        {label:"Contrat EPFC signé (4 exemplaires)",r:1},
+        {label:"Pièces d'identité des contractants",r:1},
+        {label:"Justificatif de jouissance du local pour chaque contractant",r:1},
+        {label:"Liste des dépenses communes avec clé de répartition",r:1},
+        {label:"Attestations de RCP de chaque contractant",r:1}
+      ]}
+    ]
+  },
+  {
+    id:"sel",icon:"⚖️",title:"SEL — Société d'Exercice Libéral",subtitle:"SELARL, SELAS, SELAFA, SELCA",color:"#BE185D",
+    info:"La SEL exerce la profession par l'intermédiaire de ses associés. Les projets de statuts et actes de cession doivent être examinés par le CNO AVANT inscription. L'inscription au tableau est un préalable à l'immatriculation au RCS.",
+    steps:["Soumettre les projets de statuts et actes de cession au CNO pour examen préalable","Attendre la validation du CNO","Adresser la demande d'inscription au CDO du siège par LRAR","Le CDO prononce l'inscription au tableau","Procéder à l'immatriculation au RCS"],
+    profiles:[
+      {name:"Constitution d'une SEL (SELARL/SELAS)",docs:[
+        {label:"Statuts définitifs (validés par le CNO)",r:1},
+        {label:"Règlement intérieur (si établi)",r:0},
+        {label:"Acte de cession du cabinet ou contrat d'apport + rapport du commissaire aux apports",r:1},
+        {label:"Attestation du greffier constatant le dépôt de la demande d'immatriculation",r:1},
+        {label:"Attestation des associés (apports, capital, répartition des parts/actions)",r:1},
+        {label:"Certificat d'inscription au tableau de chaque associé exerçant",r:1},
+        {label:"Bail professionnel ou titre locatif",r:1},
+        {label:"Liste du matériel technique et meublant",r:1},
+        {label:"Attestation de RCP de la société",r:1}
+      ]},
+      {name:"Intégration d'un associé (y compris minoritaire)",docs:[
+        {label:"PV d'assemblée générale d'agrément",r:1},
+        {label:"Acte de cession de parts sociales ou actions",r:1},
+        {label:"Statuts modifiés",r:1},
+        {label:"Convention de rémunération entre associés (si associé minoritaire)",r:1},
+        {label:"Certificat d'inscription au tableau du nouvel associé",r:1},
+        {label:"Extrait Kbis mis à jour",r:1}
+      ]},
+      {name:"Retrait d'un associé",docs:[
+        {label:"PV d'assemblée générale de retrait",r:1},
+        {label:"Acte de cession de parts sociales ou actions",r:1},
+        {label:"Statuts modifiés",r:1},
+        {label:"Extrait Kbis mis à jour",r:1},
+        {label:"Convention sur l'application de l'art. R. 4127-278 CSP (si applicable)",r:0}
+      ]}
+    ]
+  },
+  {
+    id:"scp",icon:"🏛️",title:"SCP — Société Civile Professionnelle",subtitle:"Exercice en commun avec mise en commun des honoraires",color:"#1B6B4A",
+    info:"Les projets de statuts doivent être examinés par le CNO avant inscription. La rémunération des associés doit être basée sur des critères professionnels (pas au prorata des parts). Inscription au tableau préalable à l'immatriculation au RCS.",
+    steps:["Soumettre les projets de statuts et actes au CNO pour examen","Adresser la demande d'inscription collective au CDO du siège par LRAR","Le CDO prononce l'inscription au tableau","Immatriculer la SCP au RCS"],
+    profiles:[
+      {name:"Constitution d'une SCP",docs:[
+        {label:"Statuts définitifs (validés par le CNO)",r:1},
+        {label:"Règlement intérieur",r:0},
+        {label:"Acte constitutif (expédition ou copie)",r:1},
+        {label:"Certificat d'inscription au tableau de chaque associé",r:1},
+        {label:"Bail professionnel ou titre locatif",r:1},
+        {label:"Attestation de RCP de la société",r:1}
+      ]}
+    ]
+  },
+  {
+    id:"spfpl",icon:"💰",title:"SPFPL — Société de Participations Financières",subtitle:"Détention de parts/actions de SEL",color:"#78350F",
+    info:"La SPFPL n'exerce pas la profession. Elle ne peut détenir la totalité des parts d'une SEL. Participation possible dans max 2 SEL. Inscription au tableau obligatoire. État de la composition du capital à communiquer annuellement au CDO.",
+    steps:["Soumettre les projets de statuts et note d'information au CNO","Adresser la demande d'inscription au CDO du siège","Communiquer annuellement la composition du capital social","Signaler tout changement dans un délai d'1 mois au CDO"],
+    profiles:[
+      {name:"Constitution d'une SPFPL",docs:[
+        {label:"Statuts définitifs (validés par le CNO)",r:1},
+        {label:"Note d'information (SEL concernées, répartition du capital)",r:1},
+        {label:"Attestation d'inscription au tableau des associés exerçants",r:1},
+        {label:"Extrait Kbis",r:1},
+        {label:"Pièces d'identité des associés",r:1}
+      ]}
+    ]
+  },
+  {
+    id:"gerance",icon:"🔑",title:"Gérance",subtitle:"Gérance de cabinet (sabbatique ou décès)",color:"#991B1B",
+    info:"L'accord préalable du CNO est obligatoire, après avis du CDO (art. R. 4127-273). Gérance sabbatique : 1 an max, non renouvelable, pas de nouveau contrat possible pendant 6 ans. Gérance en cas de décès : 6 mois renouvelable (art. R. 4127-281).",
+    steps:["Le praticien (ou les ayants droit en cas de décès) formule la demande au CDO","Le CDO rend son avis et transmet le dossier au CNO","Le CNO accorde ou refuse l'autorisation","Rédiger le contrat de gérance","Transmettre le contrat au CDO"],
+    profiles:[
+      {name:"Gérance sabbatique (art. R. 4127-273)",docs:[
+        {label:"Demande motivée du praticien",r:1},
+        {label:"Certificat médical ou motif de l'absence prolongée",r:1},
+        {label:"Contrat de gérance signé (4 exemplaires)",r:1},
+        {label:"Pièce d'identité du gérant",r:1},
+        {label:"Attestation d'inscription au tableau du gérant",r:1},
+        {label:"Avis du CDO",r:1}
+      ]},
+      {name:"Gérance en cas de décès (art. R. 4127-281)",docs:[
+        {label:"Demande des ayants droit",r:1},
+        {label:"Extrait d'acte de décès du praticien",r:1},
+        {label:"Contrat de gérance en cas de décès signé (4 exemplaires)",r:1},
+        {label:"Pièce d'identité du gérant",r:1},
+        {label:"Attestation d'inscription au tableau du gérant",r:1},
+        {label:"Ordonnance de nomination d'administrateur judiciaire (si SEL unipersonnelle)",r:0}
+      ]}
+    ]
+  },
+  {
+    id:"bail",icon:"🏠",title:"Bail / Location de Local Aménagé",subtitle:"Bail professionnel, commercial ou location de local aménagé",color:"#374151",
+    info:"Le bail professionnel a une durée minimum de 6 ans, le bail commercial de 9 ans (3-6-9). La location de local aménagé est soumise à TVA. Le locataire peut exciper l'art. R. 4127-278 CSP (interdiction d'installation pendant 2 ans).",
+    steps:["Vérifier la conformité du local (art. R. 4127-215 et R. 4127-269 CSP)","Rédiger le bail ou contrat de location","Transmettre le contrat au CDO","Le CDO vérifie la possession des titres et moyens d'exercice"],
+    profiles:[
+      {name:"Bail professionnel ou commercial",docs:[
+        {label:"Bail professionnel ou commercial signé",r:1},
+        {label:"Justificatif de conformité du local professionnel",r:0},
+        {label:"Plan ou descriptif du local",r:0}
+      ]},
+      {name:"Location de local aménagé",docs:[
+        {label:"Contrat de location de local aménagé signé (4 exemplaires)",r:1},
+        {label:"Bail initial du local (justificatif du titulaire)",r:1},
+        {label:"Inventaire et valeur du matériel mis à disposition",r:1},
+        {label:"Attestation de RCP du locataire",r:1}
+      ]}
+    ]
+  },
+  {
+    id:"site-distinct",icon:"📍",title:"Site Distinct / Cabinet Secondaire",subtitle:"Ouverture d'un lieu d'exercice supplémentaire",color:"#EA580C",
+    info:"Demande par LRAR au CDO du lieu de l'activité envisagée. Délai de 3 mois pour répondre, sinon autorisation implicite. Autorisation personnelle et incessible. Si le praticien est déjà à 2 exercices, une dérogation R. 4127-272 sera nécessaire.",
+    steps:["Adresser la demande au CDO du lieu de l'activité envisagée par LRAR","Joindre toutes informations utiles sur les conditions d'exercice","Le CDO d'inscription est informé si le site est dans un autre département","Le CDO statue dans un délai de 3 mois (silence = autorisation)","Si > 2 exercices : demande de dérogation R. 4127-272 au CNO via CDO"],
+    profiles:[
+      {name:"Demande de site distinct / cabinet secondaire",docs:[
+        {label:"Demande d'ouverture de site distinct (courrier motivé par LRAR)",r:1},
+        {label:"Questionnaire CDO complété (démographie, géographie, organisation)",r:1},
+        {label:"Justificatif de carence d'offre de soins OU environnement adapté",r:1},
+        {label:"Projet d'organisation (jours/heures, continuité des soins, urgences)",r:1},
+        {label:"Attestation de RCP couvrant le nouveau site",r:1},
+        {label:"Bail ou titre de jouissance du local",r:1},
+        {label:"Lettre de motivation pour dérogation R. 4127-272 (si > 2 exercices)",r:0},
+        {label:"Contrats des activités en cours (si dérogation R. 4127-272)",r:0}
+      ]}
+    ]
+  },
+  {
+    id:"pluralite-collab",icon:"👥",title:"Pluralité de Collaborateurs",subtitle:"Autorisation pour un 2ème collaborateur ou plus",color:"#7C3AED",
+    info:"Art. R. 4127-276-1 : autorisation du CDO pour 3 ans (santé publique), 3 mois (afflux de population ou santé de l'associé). Tout autre motif : autorisation du CNO. Silence de 2 mois = autorisation implicite. 3ème collaborateur : toujours CNO.",
+    steps:["Rédiger une demande motivée précisant le motif (santé publique, afflux, état de santé…)","Transmettre la demande au CDO avec les pièces justificatives","Le CDO statue (ou transmet au CNO pour tout autre motif ou 3ème collaborateur)","Rédiger le contrat du collaborateur supplémentaire (durée déterminée)"],
+    profiles:[
+      {name:"Demande de collaborateur supplémentaire",docs:[
+        {label:"Demande motivée du praticien ou de la société",r:1},
+        {label:"Justificatif du motif (attestation ARS, données démographiques, certificat médical…)",r:1},
+        {label:"Contrats de collaboration en cours",r:1},
+        {label:"Projet de contrat du collaborateur supplémentaire",r:1},
+        {label:"Attestation d'inscription au tableau du futur collaborateur",r:1}
+      ]}
+    ]
+  },
+  {
+    id:"sisa",icon:"🏥",title:"SISA — Société Interprofessionnelle",subtitle:"Maisons de santé pluriprofessionnelles",color:"#0D9488",
+    info:"Minimum 2 médecins + 1 auxiliaire médical. Inscription au tableau obligatoire si l'objet prévoit le salariat. Statuts à communiquer à l'ARS et aux CDO concernés 1 mois avant enregistrement. Nombre de salariés < nombre de libéraux associés.",
+    steps:["Rédiger les statuts (statuts types en concertation avec les ordres)","Communiquer les statuts à l'ARS et aux CDO concernés 1 mois avant enregistrement","Immatriculer la SISA au RCS","Si salariat prévu : demander l'inscription au tableau du CDO avant toute embauche"],
+    profiles:[
+      {name:"Constitution / Inscription d'une SISA",docs:[
+        {label:"Statuts signés (et annexes)",r:1},
+        {label:"Projet de santé de la maison de santé",r:1},
+        {label:"Extrait Kbis",r:1},
+        {label:"Liste des associés avec profession et inscription ordinale",r:1},
+        {label:"Contrats de travail des salariés (si salariat prévu)",r:0}
+      ]}
+    ]
+  }
+];
+
+let currentView='home',currentProcId=null,selectedProfile=0,searchTerm='',fileStates={};
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function render(){
+  const app=document.getElementById('app');
+  if(currentView==='detail'){
+    const proc=P.find(p=>p.id===currentProcId);
+    if(!proc){currentView='home';render();return;}
+    app.innerHTML=renderDetail(proc);bindDetail(proc);
+  }else{app.innerHTML=renderHome();bindHome();}
+}
+
+function renderHome(){
+  const filtered=P.filter(p=>p.title.toLowerCase().includes(searchTerm.toLowerCase())||p.subtitle.toLowerCase().includes(searchTerm.toLowerCase()));
+  let cards='';
+  for(const p of filtered){
+    cards+=`<button class="card" data-id="${p.id}" onmouseenter="this.style.borderColor='${p.color}';this.style.boxShadow='0 8px 24px ${p.color}15'" onmouseleave="this.style.borderColor='#F1F1F1';this.style.boxShadow='none'">
+      <div class="card-bar" style="background:${p.color}"></div>
+      <div class="card-icon">${p.icon}</div>
+      <div class="card-title">${esc(p.title)}</div>
+      <div class="card-sub">${esc(p.subtitle)}</div>
+      <div class="card-link" style="color:${p.color}">Accéder →</div>
+    </button>`;
+  }
+  if(!filtered.length) cards='<div class="empty">Aucun type de contrat ne correspond à votre recherche.</div>';
+  return `<div class="header">
+    <div class="badge"><span>📑</span> CDO 94 — Val-de-Marne</div>
+    <h1>Gestion des Contrats</h1>
+    <p class="subtitle">Transmettez vos contrats et pièces justificatives au Conseil Départemental de l'Ordre des Chirurgiens-Dentistes du Val-de-Marne</p>
+  </div>
+  <div class="search-wrap"><span class="search-icon">🔍</span><input class="search" id="searchInput" type="text" placeholder="Rechercher un type de contrat…" value="${esc(searchTerm)}"></div>
+  <div class="grid">${cards}</div>
+  <div class="footer">Conseil Départemental de l'Ordre des Chirurgiens-Dentistes du Val-de-Marne (CDO 94)<br>Application de démonstration — Les envois de documents ne sont pas fonctionnels<br>Source : Formation Contrats du 23 mai 2024 — ONCD</div>`;
+}
+
+function renderDetail(proc){
+  const profile=proc.profiles[selectedProfile];
+  let stepsHtml='';
+  proc.steps.forEach((s,i)=>{stepsHtml+=`<div class="step-row"><div class="step-num" style="background:${proc.color}">${i+1}</div><div class="step-text">${esc(s)}</div></div>`;});
+  let profileBtns='';
+  if(proc.profiles.length>1){
+    profileBtns='<div style="margin-bottom:20px"><div class="section-title"><span class="icon-circle" style="background:'+proc.color+'18;color:'+proc.color+'">②</span> Votre situation</div><div class="profile-btns">';
+    proc.profiles.forEach((p,i)=>{
+      const a=i===selectedProfile;
+      profileBtns+=`<button class="profile-btn ${a?'active':''}" data-pi="${i}" style="border-color:${a?proc.color:'#E5E7EB'};background:${a?proc.color+'0D':'#fff'};color:${a?proc.color:'#6B7280'};font-weight:${a?600:400}">${esc(p.name)}</button>`;
+    });
+    profileBtns+='</div></div>';
+  }
+  let docsHtml='';
+  const key=proc.id+'-'+selectedProfile;
+  if(!fileStates[key])fileStates[key]={};
+  profile.docs.forEach((d,i)=>{
+    const uploaded=!!fileStates[key][i];
+    const fname=uploaded?fileStates[key][i].name:'';
+    const fsize=uploaded?(fileStates[key][i].size/1024).toFixed(0):'';
+    docsHtml+=`<div class="doc-row ${uploaded?'uploaded':''}">
+      <div class="doc-badge" style="background:${uploaded?'#22C55E':d.r?'#FEF3C7':'#F3F4F6'};color:${uploaded?'#fff':d.r?'#92400E':'#9CA3AF'}">${uploaded?'✓':d.r?'!':'?'}</div>
+      <div class="doc-info"><div class="doc-label">${esc(d.label)}</div>${uploaded?'<div class="doc-file">'+esc(fname)+' ('+fsize+' Ko)</div>':''}<div class="doc-req" style="color:${d.r?'#B45309':'#9CA3AF'}">${d.r?'Obligatoire':'Si applicable'}</div></div>
+      <div>${uploaded?'<button class="remove-btn" data-di="'+i+'">✕ Retirer</button>':'<label class="upload-btn">📎 Choisir<input type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" data-di="'+i+'"></label>'}</div>
+    </div>`;
+  });
+  return `<button class="back-btn" id="backBtn">← Retour aux contrats</button>
+  <div class="hero" style="background:${proc.color}"><div class="hero-icon">${proc.icon}</div><h1>${esc(proc.title)}</h1><p>${esc(proc.subtitle)}</p></div>
+  <div class="info-box"><b>⚠️ À retenir :</b> ${esc(proc.info)}</div>
+  <div style="margin-bottom:32px"><div class="section-title"><span class="icon-circle" style="background:${proc.color}18;color:${proc.color}">①</span> Étapes de la procédure</div>${stepsHtml}</div>
+  ${profileBtns}
+  <div><div class="section-title"><span class="icon-circle" style="background:${proc.color}18;color:${proc.color}">📄</span> Documents à fournir — ${esc(profile.name)}</div>
+  <p class="formats-note">Formats acceptés : PDF, JPG, PNG, DOC, DOCX — Max 10 Mo par fichier.<br>Les contrats doivent être transmis en 4 exemplaires signés (art. R. 4127-279 CSP).</p>
+  <div class="doc-list">${docsHtml}</div></div>
+  <div class="submit-area"><button class="submit-btn" id="submitBtn" style="background:${proc.color};box-shadow:0 4px 14px ${proc.color}40">Envoyer au CDO 94</button><p class="submit-note">En transmettant ces pièces, vous vous engagez à leur exactitude et à leur conformité.</p></div>`;
+}
+
+function bindHome(){
+  document.getElementById('searchInput').addEventListener('input',e=>{searchTerm=e.target.value;render();const si=document.getElementById('searchInput');si.focus();si.setSelectionRange(si.value.length,si.value.length);});
+  document.querySelectorAll('.card').forEach(c=>{c.addEventListener('click',()=>{currentProcId=c.dataset.id;selectedProfile=0;currentView='detail';window.scrollTo(0,0);render();});});
+}
+
+function bindDetail(proc){
+  document.getElementById('backBtn').addEventListener('click',()=>{currentView='home';render();});
+  document.querySelectorAll('.profile-btn').forEach(b=>{b.addEventListener('click',()=>{selectedProfile=parseInt(b.dataset.pi);render();});});
+  const key=proc.id+'-'+selectedProfile;
+  document.querySelectorAll('input[type=file]').forEach(inp=>{inp.addEventListener('change',e=>{const f=e.target.files[0];if(f){if(!fileStates[key])fileStates[key]={};fileStates[key][inp.dataset.di]={name:f.name,size:f.size};render();}});});
+  document.querySelectorAll('.remove-btn').forEach(b=>{b.addEventListener('click',()=>{delete fileStates[key][b.dataset.di];render();});});
+  const sb=document.getElementById('submitBtn');
+  if(sb)sb.addEventListener('click',()=>{alert("Démo : l'envoi des documents n'est pas encore fonctionnel.\nCette fonctionnalité sera implémentée lors du déploiement.");});
+}
+render();
+</script>
+</body>
+</html>
